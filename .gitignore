@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Environment
+.env
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Instance folder
+instance/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Mídia / arquivos temporários locais
+_*.mp4
+_*.wav
+_*.ass
+_grid_frames.png
+_make_stories.py
+_render_reel.py
+_transcribe.py
+_transcript.json
+
+# Scripts e arquivos de inicialização local (não usados no servidor)
+Abrir Central TI Rigoni.bat
+start_server.py
+
+# Pastas que não fazem parte do sistema
+freelancer-portfolio/
+ti_management_system/
+ngrok/
+
+# Deploy
+*.zip
+!imports/Controle de Patrimônios.zip

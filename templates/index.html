@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Painel de Gestão de TI</h1>
+      <p>Centralize chamados, estoque e necessidades de compra em um único ambiente.</p>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
+          <i class="fas fa-ticket-alt"></i>
+        </div>
+        <div class="stat-label">Chamados cadastrados</div>
+        <div class="stat-value" style="color: var(--color-primary);">{{ tickets_count }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-warning-light); color: var(--color-warning);">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-label">Chamados abertos</div>
+        <div class="stat-value" style="color: var(--color-warning);">{{ open_tickets }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-info-light); color: var(--color-info);">
+          <i class="fas fa-boxes"></i>
+        </div>
+        <div class="stat-label">Itens em estoque</div>
+        <div class="stat-value" style="color: var(--color-info);">{{ stock_items_count }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-danger-light); color: var(--color-danger);">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="stat-label">Compras pendentes</div>
+        <div class="stat-value" style="color: var(--color-danger);">{{ pending_purchases }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Cards -->
+  <div class="row g-4">
+    <div class="col-md-4">
+      <a href="{{ url_for('tickets') }}" class="nav-card" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+        <div class="nav-card-icon"><i class="fas fa-ticket-alt"></i></div>
+        <h3>Gerenciar chamados</h3>
+        <p>Acompanhe tickets, altere status e visualize detalhes dos atendimentos.</p>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{{ url_for('stock') }}" class="nav-card" style="background: linear-gradient(135deg, #059669, #047857);">
+        <div class="nav-card-icon"><i class="fas fa-boxes"></i></div>
+        <h3>Controlar estoque</h3>
+        <p>Cadastre itens, registre entradas e saídas de equipamentos de TI.</p>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{{ url_for('patrimonio') }}" class="nav-card" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+        <div class="nav-card-icon"><i class="fas fa-building-columns"></i></div>
+        <h3>Gerenciar patrimônio</h3>
+        <p>Controle equipamentos e ativos por setor da empresa.</p>
+      </a>
+    </div>
+  </div>
+{% endblock %}

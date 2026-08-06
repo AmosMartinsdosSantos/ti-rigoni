@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ti Rigoni</title>
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon/favicon.ico') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon/favicon.svg') }}" />
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ url_for('static', filename='images/favicon/favicon-96x96.png') }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/favicon/apple-touch-icon.png') }}" />
+    <link rel="manifest" href="{{ url_for('static', filename='images/favicon/site.webmanifest') }}" />
+    <meta name="theme-color" content="#0f172a" />
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <!-- Font Awesome 6 -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <!-- CSS customizado -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  </head>
+  <body>
+    <div class="d-flex" id="wrapper">
+      <!-- ===== SIDEBAR ===== -->
+      <div id="sidebar-wrapper">
+        <!-- Logo -->
+        <div class="sidebar-logo-container">
+          <a href="{{ url_for('index') }}" style="display: block; text-decoration: none;">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Ti Rigoni" class="sidebar-logo-img" />
+          </a>
+        </div>
+
+        <!-- Navegação -->
+        <ul class="sidebar-nav">
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('index') }}" class="sidebar-nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+              <i class="fa-solid fa-th-large"></i>
+              <span>Início</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('dashboard') }}" class="sidebar-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+
+          <li class="sidebar-section-label">Gestão</li>
+
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('tickets') }}" class="sidebar-nav-link {% if request.endpoint and request.endpoint.startswith('ticket') and request.endpoint != 'kanban' %}active{% endif %}">
+              <i class="fa-solid fa-ticket"></i>
+              <span>Chamados</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('kanban') }}" class="sidebar-nav-link {% if request.endpoint == 'kanban' %}active{% endif %}">
+              <i class="fa-solid fa-columns"></i>
+              <span>Kanban</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('stock') }}" class="sidebar-nav-link {% if request.endpoint == 'stock' %}active{% endif %}">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span>Estoque</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('purchases') }}" class="sidebar-nav-link {% if request.endpoint == 'purchases' %}active{% endif %}">
+              <i class="fa-solid fa-cart-shopping"></i>
+              <span>Compras</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('patrimonio') }}" class="sidebar-nav-link {% if request.endpoint and request.endpoint.startswith('patrimonio') %}active{% endif %}">
+              <i class="fa-solid fa-building-columns"></i>
+              <span>Patrimônio</span>
+            </a>
+          </li>
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('maintenance') }}" class="sidebar-nav-link {% if request.endpoint and request.endpoint.startswith('maintenance') %}active{% endif %}">
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+              <span>Manutenção</span>
+            </a>
+          </li>
+
+          <li class="sidebar-section-label">Relatórios</li>
+
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('patrimonio_dashboard') }}" class="sidebar-nav-link {% if request.endpoint == 'patrimonio_dashboard' %}active{% endif %}">
+              <i class="fa-solid fa-chart-bar"></i>
+              <span>Stats Patrimônio</span>
+            </a>
+          </li>
+
+          <li class="sidebar-section-label">Administração</li>
+
+          <li class="sidebar-nav-item">
+            <a href="{{ url_for('users') }}" class="sidebar-nav-link {% if request.endpoint == 'users' %}active{% endif %}">
+              <i class="fa-solid fa-user-gear"></i>
+              <span>Usuários</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Rodapé sidebar -->
+        {% if current_user %}
+        <div class="sidebar-footer">
+          <a href="{{ url_for('logout') }}" class="sidebar-nav-link">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sair</span>
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      <!-- /SIDEBAR -->
+
+      <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+      <div id="page-content-wrapper">
+        <!-- Topbar -->
+        <div class="topbar">
+          <button class="btn-sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+            <i class="fas fa-bars"></i>
+          </button>
+
+          <!-- Logo da empresa na topbar -->
+          <a href="{{ url_for('index') }}" class="topbar-brand">
+            <img src="{{ url_for('static', filename='images/logo2.png') }}" alt="" class="topbar-logo" />
+            <span class="topbar-brand-name">Ti Rigoni</span>
+          </a>
+
+          <!-- Barra de pesquisa global -->
+          <div class="global-search">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="globalSearch" placeholder="Pesquisar na Ti Rigoni..." data-search-input />
+            <span class="search-shortcut">Ctrl+K</span>
+          </div>
+
+          <!-- Ações da topbar -->
+          <div class="topbar-actions">
+            <!-- Dark mode toggle -->
+            <button class="topbar-btn" id="themeToggle" title="Alternar tema">
+              <i class="fas fa-moon"></i>
+            </button>
+
+            <!-- Notificações -->
+            <div class="dropdown" id="notificationsDropdown">
+              <button class="topbar-btn position-relative" id="notifButton" data-bs-toggle="dropdown" aria-expanded="false" title="Notificações">
+                <i class="fas fa-bell"></i>
+                <span class="badge-dot" id="notifBadgeDot"></span>
+                <span class="notif-badge-count" id="notifBadgeCount" style="display:none;">0</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 py-0" style="width: 380px; max-height: 480px; overflow-y: auto;" aria-labelledby="notifButton">
+                <div class="px-3 py-3 border-bottom d-flex align-items-center justify-content-between" style="position: sticky; top: 0; background: var(--card-bg); z-index: 1;">
+                  <strong style="font-size: 0.9rem;"><i class="fas fa-bell me-2"></i>Notificações</strong>
+                  <button class="btn-modern btn-modern-secondary btn-modern-sm" id="markAllRead" style="font-size:0.75rem;">
+                    <i class="fas fa-check-double"></i>Ler todas
+                  </button>
+                </div>
+                <div id="notifList" style="min-height: 100px;">
+                  <div class="text-center py-4" style="color: var(--color-text-muted);">
+                    <i class="fas fa-spinner fa-spin fa-lg mb-2"></i>
+                    <p style="font-size:0.85rem; margin:0;">Carregando...</p>
+                  </div>
+                </div>
+                <div class="text-center py-2 border-top" style="background: var(--color-surface-hover);">
+                  <a href="{{ url_for('tickets') }}" style="font-size:0.8rem; color: var(--color-primary); text-decoration:none;">
+                    <i class="fas fa-external-link-alt me-1"></i>Ver todos os chamados
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- User dropdown -->
+            {% if current_user %}
+            <div class="dropdown">
+              <button class="user-avatar-btn dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="avatar">
+                  {% if current_user.avatar %}
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.avatar) }}" alt="Avatar" class="avatar-img" />
+                  {% elif current_user.full_name %}
+                    {{ current_user.full_name.split() | map('first') | join('') | upper() | truncate(2, True, '') }}
+                  {% else %}
+                    <i class="fas fa-user"></i>
+                  {% endif %}
+                </div>
+                <span class="d-none d-md-inline">{{ current_user.full_name or current_user.username }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 py-2" style="min-width: 200px;" aria-labelledby="userDropdown">
+                <li>
+                  <span class="dropdown-item-text small text-secondary px-3 py-1">
+                    <i class="fas fa-user-circle me-2"></i>{{ current_user.username }}
+                    <br>
+                    <span style="margin-left: 1.8rem; font-size: 0.75rem;">
+                      {% if current_user.role == 'admin' %}
+                        <i class="fas fa-shield-alt me-1 text-primary"></i>Administrador
+                      {% elif current_user.role == 'tecnico' %}
+                        <i class="fas fa-tools me-1 text-warning"></i>Técnico
+                      {% else %}
+                        <i class="fas fa-eye me-1 text-secondary"></i>Visualizador
+                      {% endif %}
+                    </span>
+                  </span>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                  <a class="dropdown-item py-2 px-3 rounded-2" href="{{ url_for('profile') }}">
+                    <i class="fas fa-user-gear me-2 text-primary"></i>Meu Perfil
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item py-2 px-3 rounded-2" href="{{ url_for('logout') }}">
+                    <i class="fas fa-sign-out-alt me-2 text-danger"></i>Sair
+                  </a>
+                </li>
+              </ul>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <!-- /Topbar -->
+
+        <!-- Conteúdo principal -->
+        <div class="px-4 py-4">
+          <!-- Flash messages -->
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert-modern alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {% if category == 'success' %}
+                    <i class="fas fa-check-circle"></i>
+                  {% elif category == 'danger' %}
+                    <i class="fas fa-exclamation-circle"></i>
+                  {% elif category == 'warning' %}
+                    <i class="fas fa-exclamation-triangle"></i>
+                  {% elif category == 'info' %}
+                    <i class="fas fa-info-circle"></i>
+                  {% endif %}
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.75rem;"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <main>
+            {% block content %}{% endblock %}
+          </main>
+
+          <!-- ===== RODAPÉ ===== -->
+          <footer class="app-footer">
+            <div class="footer-content">
+              <span>© 2026 Rigoni Contabilidade</span>
+              <span class="footer-separator">•</span>
+              <span>Desenvolvido por <a href="https://www.instagram.com/amosdesenvolve/" target="_blank" rel="noopener noreferrer" class="footer-link" title="Instagram de Amos Martins"><i class="fab fa-instagram"></i> Amos Martins</a></span>
+              <span class="footer-separator">•</span>
+              <span class="footer-version">Versão 1.0.0</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+      <!-- /CONTEÚDO PRINCIPAL -->
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+
+    <script>
+      (function() {
+        // ===== SIDEBAR TOGGLE =====
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const wrapper = document.getElementById('wrapper');
+        if (sidebarToggle && wrapper) {
+          sidebarToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            wrapper.classList.toggle('toggled');
+          });
+        }
+
+        // ===== PESQUISA GLOBAL =====
+        const searchInput = document.querySelector('#globalSearch');
+        if (searchInput) {
+          const rows = document.querySelectorAll('[data-searchable-row]');
+          searchInput.addEventListener('input', function() {
+            const term = this.value.toLowerCase().trim();
+            rows.forEach(function(row) {
+              const text = row.textContent.toLowerCase();
+              row.style.display = text.includes(term) ? '' : 'none';
+            });
+          });
+          // Ctrl+K / Cmd+K focus
+          document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+              e.preventDefault();
+              searchInput.focus();
+            }
+          });
+        }
+
+        // ===== TEMA CLARO/ESCURO =====
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const savedTheme = localStorage.getItem('ti-theme') || 'light';
+
+        function setTheme(theme) {
+          html.setAttribute('data-theme', theme);
+          localStorage.setItem('ti-theme', theme);
+          const icon = themeToggle.querySelector('i');
+          if (icon) {
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+          }
+        }
+
+        if (themeToggle) {
+          setTheme(savedTheme);
+          themeToggle.addEventListener('click', function() {
+            const current = html.getAttribute('data-theme');
+            setTheme(current === 'dark' ? 'light' : 'dark');
+          });
+        }
+
+        // ===== ACTIVE LINK HIGHLIGHT =====
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-nav-link').forEach(function(link) {
+          if (link.getAttribute('href') === currentPath) {
+            link.classList.add('active');
+          }
+        });
+
+        // ===== NOTIFICAÇÕES =====
+        function loadNotifications() {
+          const badgeDot = document.getElementById('notifBadgeDot');
+          const badgeCount = document.getElementById('notifBadgeCount');
+          const notifList = document.getElementById('notifList');
+
+          if (!badgeDot || !notifList) return;
+
+          fetch('/api/notifications')
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+              // Atualizar badge
+              const count = data.unread_count || 0;
+              if (count > 0) {
+                badgeDot.style.display = 'none';
+                badgeCount.style.display = 'inline-flex';
+                badgeCount.textContent = count > 99 ? '99+' : count;
+              } else {
+                badgeDot.style.display = 'none';
+                badgeCount.style.display = 'none';
+              }
+
+              // Renderizar lista
+              if (data.notifications && data.notifications.length > 0) {
+                var html = '';
+                data.notifications.forEach(function(n) {
+                  var bgStyle = n.is_unread ? 'background: var(--color-primary-subtle);' : '';
+                  var dotColor = 'var(--color-primary)';
+                  if (n.action === 'status_change') dotColor = 'var(--color-warning)';
+                  else if (n.action === 'comment') dotColor = 'var(--color-info)';
+                  else if (n.action === 'attachment') dotColor = 'var(--color-success)';
+
+                  html += '<a href="' + n.url + '" class="dropdown-item py-3 px-3 rounded-0" style="' + bgStyle + 'border-bottom: 1px solid var(--color-border-light);">';
+                  html += '  <div style="display:flex; gap:10px; align-items:flex-start;">';
+                  html += '    <span style="width:8px; height:8px; border-radius:50%; background:' + dotColor + '; flex-shrink:0; margin-top:5px;"></span>';
+                  html += '    <div style="flex:1; min-width:0;">';
+                  html += '      <div style="font-size:0.8rem; font-weight:500; color:var(--color-text); white-space:normal; word-break:break-word;">';
+                  html +=          escapeHtml(n.description || '');
+                  html += '      </div>';
+                  html += '      <div style="font-size:0.7rem; color:var(--color-text-muted); margin-top:2px;">';
+                  html += '        <i class="fas fa-user-circle me-1"></i>' + escapeHtml(n.user_name) + ' · #' + n.ticket_id + ' · ' + n.created_at;
+                  html += '      </div>';
+                  html += '    </div>';
+                  html += '  </div>';
+                  html += '</a>';
+                });
+                notifList.innerHTML = html;
+              } else {
+                notifList.innerHTML = '<div class="text-center py-4" style="color: var(--color-text-muted);">' +
+                  '<i class="fas fa-bell-slash fa-lg mb-2" style="opacity:0.4;"></i>' +
+                  '<p style="font-size:0.85rem; margin:0;">Nenhuma notificação</p>' +
+                '</div>';
+              }
+            })
+            .catch(function() {
+              notifList.innerHTML = '<div class="text-center py-4" style="color: var(--color-text-muted);">' +
+                '<i class="fas fa-exclamation-triangle"></i>' +
+                '<p style="font-size:0.85rem; margin:0;">Erro ao carregar</p>' +
+              '</div>';
+            });
+        }
+
+        // Marcar todas como lidas
+        const markAllBtn = document.getElementById('markAllRead');
+        if (markAllBtn) {
+          markAllBtn.addEventListener('click', function() {
+            fetch('/api/notifications/read', { method: 'POST' })
+              .then(function() {
+                loadNotifications();
+              });
+          });
+        }
+
+        // Carregar ao abrir dropdown
+        const notifButton = document.getElementById('notifButton');
+        if (notifButton) {
+          notifButton.addEventListener('show.bs.dropdown', function() {
+            loadNotifications();
+          });
+        }
+
+        // Carregar notificações a cada 60 segundos (mesmo sem abrir o dropdown)
+        loadNotifications();
+        setInterval(loadNotifications, 60000);
+
+        // ===== ESCAPE HTML (helper) =====
+        function escapeHtml(text) {
+          if (!text) return '';
+          var div = document.createElement('div');
+          div.textContent = text;
+          return div.innerHTML;
+        }
+      })();
+    </script>
+
+  <!-- ===== MODAL DE CONFIRMAÇÃO ===== -->
+  <div class="confirm-overlay" id="confirmOverlay" style="display:none;">
+    <div class="confirm-modal">
+      <div class="confirm-header">
+        <div class="confirm-icon">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h3 class="confirm-title">Confirmar</h3>
+      </div>
+      <div class="confirm-body">
+        <p class="confirm-message" id="confirmMessage">Tem certeza?</p>
+      </div>
+      <div class="confirm-footer">
+        <button class="btn-modern btn-modern-secondary" id="confirmCancelBtn">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button class="btn-modern btn-modern-danger" id="confirmOkBtn">
+          <i class="fas fa-trash"></i> <span id="confirmOkText">Confirmar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ===== MODAL DE CONFIRMAÇÃO =====
+      var pendingForm = null;
+      var pendingCallback = null;
+
+      window.showConfirmModal = function(message, options) {
+        options = options || {};
+        var overlay = document.getElementById('confirmOverlay');
+        var msgEl = document.getElementById('confirmMessage');
+        var okBtn = document.getElementById('confirmOkBtn');
+        var okText = document.getElementById('confirmOkText');
+
+        msgEl.textContent = message;
+
+        // Personalizar botão confirmar
+        if (options.confirmText) okText.textContent = options.confirmText;
+        else okText.textContent = 'Confirmar';
+
+        if (options.confirmClass) {
+          okBtn.className = 'btn-modern ' + options.confirmClass;
+        } else {
+          okBtn.className = 'btn-modern btn-modern-danger';
+        }
+
+        if (options.icon) {
+          var iconEl = overlay.querySelector('.confirm-icon i');
+          iconEl.className = 'fas ' + options.icon;
+        } else {
+          var iconEl = overlay.querySelector('.confirm-icon i');
+          iconEl.className = 'fas fa-exclamation-triangle';
+        }
+
+        overlay.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+
+        // Callback quando confirmar
+        pendingCallback = function() {
+          if (options.callback) options.callback();
+          if (options.form) options.form.submit();
+        };
+      };
+
+      // Fechar modal
+      function closeConfirmModal() {
+        document.getElementById('confirmOverlay').style.display = 'none';
+        document.body.style.overflow = '';
+        pendingCallback = null;
+      }
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeConfirmModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeConfirmModal();
+      });
+
+      document.getElementById('confirmOkBtn').addEventListener('click', function() {
+        if (pendingCallback) pendingCallback();
+        closeConfirmModal();
+      });
+
+      // ===== AUTO-DETECT forms com data-confirm =====
+      document.addEventListener('submit', function(e) {
+        var form = e.target;
+        var confirmMsg = form.getAttribute('data-confirm');
+        if (confirmMsg) {
+          e.preventDefault();
+          var confirmText = form.getAttribute('data-confirm-text') || 'Confirmar';
+          var confirmClass = form.getAttribute('data-confirm-class') || 'btn-modern-danger';
+          var icon = form.getAttribute('data-confirm-icon') || 'fa-exclamation-triangle';
+
+          showConfirmModal(confirmMsg, {
+            form: form,
+            confirmText: confirmText,
+            confirmClass: confirmClass,
+            icon: icon,
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

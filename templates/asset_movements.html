@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="detail-card">
+    <h1>Histórico de movimentações</h1>
+    <p class="detail-subtitle">
+      <i class="fas fa-box me-1" style="color: var(--color-primary);"></i>
+      Patrimônio: {{ asset.name }}
+      <span style="color: var(--color-text-muted);">· {{ asset.patrimony_number or 'Sem patrimônio' }}</span>
+    </p>
+
+    <div class="table-responsive">
+      <table class="table-modern">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Origem</th>
+            <th>Destino</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for movement in movements %}
+            <tr>
+              <td>{{ movement.moved_at.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>
+                {% if movement.movement_type == 'Transferência' %}
+                  <span class="badge-modern badge-info">{{ movement.movement_type }}</span>
+                {% else %}
+                  <span class="badge-modern badge-neutral">{{ movement.movement_type }}</span>
+                {% endif %}
+              </td>
+              <td>{{ movement.from_sector.name if movement.from_sector else '—' }}</td>
+              <td>{{ movement.to_sector.name if movement.to_sector else '—' }}</td>
+              <td style="color: var(--color-text-secondary);">{{ movement.notes or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <i class="fas fa-exchange-alt"></i>
+                  <p>Nenhuma movimentação registrada para este patrimônio.</p>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <a href="{{ url_for('patrimonio') }}" class="btn-modern btn-modern-secondary">
+        <i class="fas fa-arrow-left"></i>Voltar
+      </a>
+    </div>
+  </div>
+{% endblock %}

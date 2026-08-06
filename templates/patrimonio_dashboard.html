@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Estatísticas de Patrimônio</h1>
+      <p>Visão consolidada dos ativos cadastrados no sistema.</p>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
+          <i class="fas fa-building-columns"></i>
+        </div>
+        <div class="stat-label">Total de patrimônios</div>
+        <div class="stat-value" style="color: var(--color-primary);">{{ total_assets }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-info-light); color: var(--color-info);">
+          <i class="fas fa-desktop"></i>
+        </div>
+        <div class="stat-label">Computadores</div>
+        <div class="stat-value" style="color: var(--color-info);">{{ count_by_type.Computadores }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-success-light); color: var(--color-success);">
+          <i class="fas fa-tv"></i>
+        </div>
+        <div class="stat-label">Monitores</div>
+        <div class="stat-value" style="color: var(--color-success);">{{ count_by_type.Monitores }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-warning-light); color: var(--color-warning);">
+          <i class="fas fa-print"></i>
+        </div>
+        <div class="stat-label">Impressoras</div>
+        <div class="stat-value" style="color: var(--color-warning);">{{ count_by_type.Impressoras }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-danger-light); color: var(--color-danger);">
+          <i class="fas fa-laptop"></i>
+        </div>
+        <div class="stat-label">Notebooks</div>
+        <div class="stat-value" style="color: var(--color-danger);">{{ count_by_type.Notebooks }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-bar me-2" style="color: var(--color-primary);"></i>Quantidade por setor</h3>
+        <canvas id="sectorChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-tag me-2" style="color: var(--color-primary);"></i>Quantidade por categoria</h3>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-trademark me-2" style="color: var(--color-primary);"></i>Quantidade por marca</h3>
+        <canvas id="brandChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-clipboard-check me-2" style="color: var(--color-primary);"></i>Estado de conservação</h3>
+        <canvas id="conditionChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim() || '#64748b';
+    Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--color-border').trim() || '#e2e8f0';
+
+    const sectorData = {
+      labels: {{ sector_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ sector_counts.values() | list | tojson }}, backgroundColor: ['#2563eb', '#7c3aed', '#14b8a6', '#f59e0b', '#ef4444', '#64748b'], borderRadius: 4 }]
+    };
+    const categoryData = {
+      labels: {{ category_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ category_counts.values() | list | tojson }}, backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#64748b'], borderRadius: 4 }]
+    };
+    const brandData = {
+      labels: {{ brand_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ brand_counts.values() | list | tojson }}, backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#ef4444', '#64748b'], borderRadius: 4 }]
+    };
+    const conditionData = {
+      labels: {{ condition_counts.keys() | list | tojson }},
+      datasets: [{ data: {{ condition_counts.values() | list | tojson }}, backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#64748b'], borderRadius: 4 }]
+    };
+
+    new Chart(document.getElementById('sectorChart'), { type: 'bar', data: sectorData, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+    new Chart(document.getElementById('categoryChart'), { type: 'bar', data: categoryData, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+    new Chart(document.getElementById('brandChart'), { type: 'bar', data: brandData, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+    new Chart(document.getElementById('conditionChart'), { type: 'bar', data: conditionData, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+  </script>
+{% endblock %}

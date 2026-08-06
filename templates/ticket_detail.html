@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="detail-card">
+    <h1>Detalhes do chamado</h1>
+    <p class="detail-subtitle">
+      <i class="fas fa-ticket-alt me-1" style="color: var(--color-primary);"></i>
+      Informações completas do chamado #{{ ticket.id }}
+    </p>
+
+    <div class="detail-grid">
+      <div class="detail-field">
+        <div class="detail-field-label">Título</div>
+        <div class="detail-field-value">{{ ticket.title }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Setor</div>
+        <div class="detail-field-value">{{ ticket.setor or 'Não informado' }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Usuário solicitante</div>
+        <div class="detail-field-value">{{ ticket.usuario_solicitante or 'Não informado' }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Categoria</div>
+        <div class="detail-field-value">
+          <span class="badge-modern badge-neutral">{{ ticket.category }}</span>
+        </div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Prioridade</div>
+        <div class="detail-field-value">
+          {% if ticket.priority == 'Urgente' %}
+            <span class="badge-modern badge-danger">Urgente</span>
+          {% elif ticket.priority == 'Alta' %}
+            <span class="badge-modern badge-warning">Alta</span>
+          {% elif ticket.priority == 'Media' %}
+            <span class="badge-modern badge-info">Média</span>
+          {% else %}
+            <span class="badge-modern badge-neutral">Baixa</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Status</div>
+        <div class="detail-field-value">
+          {% if ticket.status == 'Aberto' %}
+            <span class="badge-modern badge-primary">{{ ticket.status }}</span>
+          {% elif ticket.status == 'Em Atendimento' %}
+            <span class="badge-modern badge-warning">{{ ticket.status }}</span>
+          {% elif ticket.status == 'Concluido' %}
+            <span class="badge-modern badge-success">{{ ticket.status }}</span>
+          {% elif ticket.status == 'Cancelado' %}
+            <span class="badge-modern badge-danger">{{ ticket.status }}</span>
+          {% else %}
+            <span class="badge-modern badge-neutral">{{ ticket.status }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Patrimônio relacionado</div>
+        <div class="detail-field-value">
+          {% if ticket.asset %}
+            {{ ticket.asset.name }}
+            {%- if ticket.asset.responsible %} - {{ ticket.asset.responsible }}{% endif %}
+            {%- if ticket.asset.sector %} - {{ ticket.asset.sector.name }}{% endif %}
+            {%- if ticket.asset.patrimony_number %} ({{ ticket.asset.patrimony_number }}){% endif %}
+          {% else %}
+            Nenhum
+          {% endif %}
+        </div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Data de abertura</div>
+        <div class="detail-field-value">{{ ticket.created_at.strftime('%d/%m/%Y %H:%M') if ticket.created_at else '-' }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-field-label">Data de fechamento</div>
+        <div class="detail-field-value">{{ ticket.closing_date.strftime('%d/%m/%Y') if ticket.closing_date else '—' }}</div>
+      </div>
+      <div class="detail-field full-width">
+        <div class="detail-field-label">Descrição</div>
+        <div class="detail-field-value pre-wrap">{{ ticket.description }}</div>
+      </div>
+    </div>
+
+    <!-- Histórico / Atividades -->
+    <div class="section-divider"></div>
+    <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 16px;">
+      <i class="fas fa-history me-2" style="color: var(--color-primary);"></i>
+      Atividades ({{ ticket.updates|length }})
+    </h3>
+
+    <div style="margin-bottom: 20px;">
+      {% if ticket.updates %}
+        <div style="position: relative; padding-left: 28px;">
+          <!-- Linha do tempo vertical -->
+          <div style="position: absolute; left: 10px; top: 4px; bottom: 4px; width: 2px; background: var(--color-border); border-radius: 2px;"></div>
+          {% for update in ticket.updates %}
+            <div style="position: relative; margin-bottom: 16px;">
+              <!-- Bolinha na linha do tempo -->
+              <div style="position: absolute; left: -23px; top: 4px; width: 14px; height: 14px; border-radius: 50%;
+                {% if update.action == 'created' %}background: var(--color-primary);
+                {% elif update.action == 'comment' %}background: var(--color-info);
+                {% elif update.action == 'status_change' %}background: var(--color-warning);
+                {% elif update.action == 'attachment' %}background: var(--color-success);
+                {% else %}background: var(--color-text-muted);{% endif %}
+                border: 2px solid var(--card-bg);
+              "></div>
+              <div style="background: var(--color-surface-hover); border: 1px solid var(--color-border-light); border-radius: 8px; padding: 10px 14px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                  <span style="font-size: 0.75rem; font-weight: 600;">
+                    {% if update.action == 'created' %}
+                      <i class="fas fa-plus-circle" style="color: var(--color-primary);"></i> Chamado criado
+                    {% elif update.action == 'comment' %}
+                      <i class="fas fa-comment" style="color: var(--color-info);"></i> Comentário
+                    {% elif update.action == 'status_change' %}
+                      <i class="fas fa-arrow-right-arrow-left" style="color: var(--color-warning);"></i> {{ update.description }}
+                    {% elif update.action == 'attachment' %}
+                      <i class="fas fa-paperclip" style="color: var(--color-success);"></i> {{ update.description }}
+                    {% else %}
+                      <i class="fas fa-pen" style="color: var(--color-text-muted);"></i> {{ update.description }}
+                    {% endif %}
+                  </span>
+                  <span style="font-size: 0.7rem; color: var(--color-text-muted); margin-left: auto;">
+                    <i class="far fa-clock me-1"></i>{{ update.created_at.strftime('%d/%m/%Y %H:%M') if update.created_at else '' }}
+                  </span>
+                </div>
+                {% if update.comment %}
+                  <div style="font-size: 0.85rem; color: var(--color-text); margin-top: 4px; white-space: pre-wrap; line-height: 1.5;">{{ update.comment }}</div>
+                {% endif %}
+                {% if update.user %}
+                  <div style="font-size: 0.7rem; color: var(--color-text-muted); margin-top: 4px;">
+                    <i class="fas fa-user-circle me-1"></i>{{ update.user.full_name or update.user.username }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">Nenhuma atividade registrada ainda.</p>
+      {% endif %}
+    </div>
+
+    <!-- Formulário de comentário -->
+    <form method="post" action="{{ url_for('add_ticket_comment', ticket_id=ticket.id) }}" style="margin-bottom: 20px;">
+      <div style="display: flex; gap: 8px; align-items: flex-start;">
+        <textarea name="comment" rows="2" required class="form-control" placeholder="Adicionar um comentário..." style="flex:1; min-width: 150px; border-radius: 8px; border: 1px solid var(--color-border); padding: 10px 14px; font-size: 0.85rem; background: var(--color-surface); color: var(--color-text); resize: vertical;"></textarea>
+        <button class="btn-modern btn-modern-primary btn-modern-sm" style="margin-top: 0;">
+          <i class="fas fa-paper-plane"></i>Comentar
+        </button>
+      </div>
+    </form>
+
+    <!-- Anexos -->
+    <div class="section-divider"></div>
+    <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">
+      <i class="fas fa-paperclip me-2" style="color: var(--color-primary);"></i>
+      Anexos ({{ ticket.attachments|length }})
+    </h3>
+
+    {% if ticket.attachments %}
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+        {% for att in ticket.attachments %}
+          <div style="display: flex; align-items: center; gap: 8px; background: var(--color-surface-hover); border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px;">
+            {% set ext = att.original_name.rsplit('.', 1)[1]|lower if '.' in att.original_name else '' %}
+            {% if ext in ['pdf'] %}
+              <i class="fas fa-file-pdf" style="color: #ef4444;"></i>
+            {% elif ext in ['png','jpg','jpeg','gif','webp'] %}
+              <i class="fas fa-file-image" style="color: #10b981;"></i>
+            {% elif ext in ['doc','docx'] %}
+              <i class="fas fa-file-word" style="color: #2563eb;"></i>
+            {% elif ext in ['xls','xlsx','csv'] %}
+              <i class="fas fa-file-excel" style="color: #059669;"></i>
+            {% elif ext in ['zip','rar','7z'] %}
+              <i class="fas fa-file-archive" style="color: #f59e0b;"></i>
+            {% elif ext in ['txt'] %}
+              <i class="fas fa-file-lines" style="color: #64748b;"></i>
+            {% else %}
+              <i class="fas fa-file" style="color: var(--color-primary);"></i>
+            {% endif %}
+            <div>
+              <div style="font-size: 0.8rem; font-weight: 500;">{{ att.original_name }}</div>
+              <div style="font-size: 0.7rem; color: var(--color-text-muted);">
+                {% if att.file_size %}
+                  {{ (att.file_size / 1024)|round(1) }} KB
+                {% endif %}
+                · {{ att.uploaded_at.strftime('%d/%m/%Y %H:%M') if att.uploaded_at else '' }}
+              </div>
+            </div>
+            <a href="{{ url_for('static', filename='uploads/tickets/' + att.filename) }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Download" target="_blank">
+              <i class="fas fa-download"></i>
+            </a>
+            <form method="post" action="{{ url_for('delete_ticket_attachment', ticket_id=ticket.id, att_id=att.id) }}" data-confirm="Remover o arquivo '{{ att.original_name }}'?" data-confirm-text="Remover" data-confirm-icon="fa-paperclip" style="display:inline;">
+              <button class="btn-modern btn-modern-danger btn-modern-sm" title="Remover">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 16px;">Nenhum arquivo anexado a este chamado.</p>
+    {% endif %}
+
+    <!-- Upload form -->
+    <form method="post" action="{{ url_for('upload_ticket_attachment', ticket_id=ticket.id) }}" enctype="multipart/form-data" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <input type="file" name="file" required class="form-control" style="flex:1; min-width: 200px; height: 36px; border-radius: 8px; border: 1px solid var(--color-border); padding: 4px 12px; font-size: 0.85rem;" />
+      <button class="btn-modern btn-modern-primary btn-modern-sm">
+        <i class="fas fa-upload"></i>Anexar
+      </button>
+    </form>
+
+    <div style="margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="{{ url_for('edit_ticket', ticket_id=ticket.id) }}" class="btn-modern btn-modern-primary">
+        <i class="fas fa-edit"></i>Editar chamado
+      </a>
+      <a href="{{ url_for('tickets') }}" class="btn-modern btn-modern-secondary">
+        <i class="fas fa-arrow-left"></i>Voltar
+      </a>
+      {% if current_user.can_delete %}
+        <form method="post" action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}" data-confirm="Excluir o chamado #{{ ticket.id }} - '{{ ticket.title }}'? Esta ação não pode ser desfeita." data-confirm-text="Excluir Chamado" style="margin-left: auto;">
+          <button class="btn-modern btn-modern-danger">
+            <i class="fas fa-trash"></i>Excluir chamado
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

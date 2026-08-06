@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Estoque de Equipamentos</h1>
+      <p>Cadastre itens e registre entradas e saídas de equipamentos de TI.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Table -->
+    <div class="col-lg-7">
+      <div class="card-modern h-100">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-info-light); color: var(--color-info);">
+            <i class="fas fa-boxes-stacked"></i>
+          </div>
+          <div style="flex:1;">
+            <h2>Itens em estoque</h2>
+            <p>{{ items|length }} item(ns) cadastrado(s).</p>
+          </div>
+          <a href="{{ url_for('export_stock') }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Exportar para CSV">
+            <i class="fas fa-download"></i>Exportar
+          </a>
+        </div>
+        <div class="card-body-custom">
+          <div class="table-responsive">
+            <table class="table-modern">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Categoria</th>
+                  <th>Total</th>
+                  <th>Disponível</th>
+                  <th style="text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                  <tr data-searchable-row>
+                    <td style="font-weight: 600;">{{ item.name }}</td>
+                    <td><span class="badge-modern badge-neutral">{{ item.category }}</span></td>
+                    <td><span class="badge-modern badge-neutral">{{ item.quantity_total }}</span></td>
+                    <td>
+                      {% if item.quantity_available > 0 %}
+                        <span class="badge-modern badge-success">{{ item.quantity_available }}</span>
+                      {% else %}
+                        <span class="badge-modern badge-danger">0</span>
+                      {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                      <div class="action-group" style="justify-content: flex-end;">
+                        <form method="post" action="{{ url_for('adjust_stock', item_id=item.id) }}" class="d-flex gap-2">
+                          <input type="hidden" name="action" value="saida" />
+                          <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm" style="width: 55px; height: 32px; border-radius: 6px; border: 1px solid var(--color-border);" />
+                          <button class="btn-modern btn-modern-danger btn-modern-sm"><i class="fas fa-minus"></i>Saída</button>
+                        </form>
+                        {% if current_user.can_delete %}
+                          <form method="post" action="{{ url_for('delete_stock_item', item_id=item.id) }}" data-confirm="Excluir '{{ item.name }}' do estoque?" data-confirm-text="Excluir">
+                            <button class="btn-modern btn-modern-danger btn-modern-sm" title="Excluir">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="5">
+                      <div class="empty-state">
+                        <i class="fas fa-box"></i>
+                        <p>Nenhum item cadastrado.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side forms -->
+    <div class="col-lg-5">
+      <!-- New item form -->
+      <div class="card-modern mb-4" style="border-left: 3px solid var(--color-primary);">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-primary-light); color: var(--color-primary);">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h2>Novo item</h2>
+        </div>
+        <div class="card-body-custom">
+          <form method="post" class="form-modern">
+            <div class="mb-3">
+              <label class="form-label">Nome do equipamento</label>
+              <input type="text" name="name" required class="form-control" placeholder="Ex: Monitor Dell" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Categoria</label>
+              <input type="text" name="category" required class="form-control" placeholder="Ex: Periféricos" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Quantidade inicial</label>
+              <input type="number" name="quantity_total" min="0" value="0" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observações</label>
+              <textarea name="observations" rows="3" class="form-control" placeholder="Informações adicionais..."></textarea>
+            </div>
+            <button class="btn-modern btn-modern-primary w-100 py-3">
+              <i class="fas fa-save"></i>Cadastrar item
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick entry -->
+      <div class="card-modern">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-success-light); color: var(--color-success);">
+            <i class="fas fa-arrow-down"></i>
+          </div>
+          <h2>Entrada rápida</h2>
+        </div>
+        <div class="card-body-custom">
+          <p style="color: var(--color-text-secondary); font-size: 0.85rem; margin-bottom: 12px;">Registre mais unidades de um item já cadastrado.</p>
+          <form method="post" action="{{ url_for('adjust_stock_by_form') }}" class="d-flex gap-2">
+            <input type="hidden" name="action" value="entrada" />
+            <input type="number" name="quantity" value="1" min="1" class="form-control" style="width: 70px; height: 36px; border-radius: 8px; border: 1px solid var(--color-border);" />
+            <select name="item_id" class="form-select" style="height: 36px; border-radius: 8px; border: 1px solid var(--color-border);">
+              {% for item in items %}
+                <option value="{{ item.id }}">{{ item.name }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn-modern btn-modern-primary btn-modern-sm"><i class="fas fa-plus"></i>Entrada</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

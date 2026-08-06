@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Usuários do Sistema</h1>
+      <p>Gerencie as contas de acesso ao sistema.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Lista -->
+    <div class="col-lg-7">
+      <div class="card-modern">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-info-light); color: var(--color-info);">
+            <i class="fas fa-users"></i>
+          </div>
+          <div>
+            <h2>Usuários cadastrados</h2>
+            <p>{{ users|length }} usuário(s).</p>
+          </div>
+        </div>
+        <div class="card-body-custom">
+          <div class="table-responsive">
+            <table class="table-modern">
+              <thead>
+                <tr>
+                  <th style="padding-left:16px;">Usuário</th>
+                  <th>Avatar</th>
+                  <th>Nome completo</th>
+                  <th>Perfil</th>
+                  <th>Criado em</th>
+                  <th style="text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for user in users %}
+                  <tr>
+                    <td style="padding-left:16px; font-weight: 600;">
+                      <i class="fas fa-user-circle me-2" style="color: var(--color-primary);"></i>{{ user.username }}
+                    </td>
+                    <td>
+                      {% if user.avatar %}
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar) }}" alt="Avatar" class="user-avatar-thumb" />
+                      {% else %}
+                        <div class="user-avatar-thumb user-avatar-thumb--empty">
+                          <i class="fas fa-user"></i>
+                        </div>
+                      {% endif %}
+                    </td>
+                    <td>{{ user.full_name or '—' }}</td>
+                    <td>
+                      {% if user.role == 'admin' %}
+                        <span class="badge-modern badge-primary" title="Acesso total ao sistema">
+                          <i class="fas fa-shield-alt me-1"></i>Administrador
+                        </span>
+                      {% elif user.role == 'tecnico' %}
+                        <span class="badge-modern badge-warning" title="Pode criar e editar registros">
+                          <i class="fas fa-tools me-1"></i>Técnico
+                        </span>
+                      {% else %}
+                        <span class="badge-modern badge-neutral" title="Acesso somente leitura">
+                          <i class="fas fa-eye me-1"></i>Visualizador
+                        </span>
+                      {% endif %}
+                    </td>
+                    <td style="color: var(--color-text-secondary); font-size: 0.85rem;">
+                      {{ user.created_at.strftime('%d/%m/%Y') if user.created_at else '—' }}
+                    </td>
+                    <td style="text-align: right;">
+                      <div class="action-group" style="justify-content: flex-end;">
+                        <button class="btn-modern btn-modern-secondary btn-modern-sm" onclick="editUser({{ user.id }}, '{{ user.username }}', '{{ user.full_name or '' }}', '{{ user.role }}')" title="Editar">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        {% if user.id != current_user.id %}
+                          <form method="post" action="{{ url_for('delete_user', user_id=user.id) }}" data-confirm="Excluir o usuário '{{ user.username }}'?" data-confirm-text="Excluir Usuário" class="d-inline">
+                            <button class="btn-modern btn-modern-danger btn-modern-sm" title="Excluir">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="6">
+                      <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>Nenhum usuário cadastrado.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="col-lg-5">
+      <div class="card-modern mb-4" id="formCard" style="border-left: 3px solid var(--color-primary);">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-primary-light); color: var(--color-primary);">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <div>
+            <h2 id="formTitle">Novo usuário</h2>
+            <p id="formSubtitle">Preencha os dados para criar um novo acesso.</p>
+          </div>
+        </div>
+        <div class="card-body-custom">
+          <form method="post" action="{{ url_for('create_user') }}" class="form-modern" id="userForm" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label">Usuário <span style="color: var(--color-danger);">*</span></label>
+              <input type="text" name="username" id="fieldUsername" required class="form-control" placeholder="Ex: joao.silva" autocomplete="off" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nome completo</label>
+              <input type="text" name="full_name" id="fieldFullName" class="form-control" placeholder="Ex: João Silva" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Avatar</label>
+              <input type="file" name="avatar" id="fieldAvatar" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control" />
+              <div class="form-text">Formatos: PNG, JPG, GIF, WebP.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Perfil de acesso</label>
+              <select name="role" id="fieldRole" class="form-control">
+                <option value="visualizador">Visualizador — Acesso somente leitura</option>
+                <option value="tecnico">Técnico — Pode criar e editar registros</option>
+                <option value="admin">Administrador — Acesso total ao sistema</option>
+              </select>
+              <div class="form-text">Define o que o usuário pode fazer no sistema.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Senha <span style="color: var(--color-danger);">*</span></label>
+              <input type="password" name="password" id="fieldPassword" class="form-control" placeholder="Mínimo 6 caracteres" />
+              <div class="form-text" id="passwordHelp">Defina uma senha para o novo usuário.</div>
+            </div>
+            <button class="btn-modern btn-modern-primary w-100 py-3" id="formSubmitBtn">
+              <i class="fas fa-save"></i>Cadastrar usuário
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function editUser(id, username, fullName, role) {
+      document.getElementById('formTitle').textContent = 'Editar usuário';
+      document.getElementById('formSubtitle').textContent = 'Altere os dados do usuário.';
+      document.getElementById('fieldUsername').value = username;
+      document.getElementById('fieldFullName').value = fullName;
+      document.getElementById('fieldRole').value = role || 'visualizador';
+      document.getElementById('fieldPassword').required = false;
+      document.getElementById('passwordHelp').textContent = 'Deixe em branco para manter a senha atual.';
+      document.getElementById('userForm').action = '/users/' + id + '/update';
+      document.getElementById('formSubmitBtn').innerHTML = '<i class="fas fa-save"></i>Salvar alterações';
+    }
+
+    // Reset form ao recarregar
+    window.addEventListener('load', function() {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.get('edit')) {
+        document.getElementById('userForm').action = "{{ url_for('create_user') }}";
+      }
+    });
+  </script>
+{% endblock %}

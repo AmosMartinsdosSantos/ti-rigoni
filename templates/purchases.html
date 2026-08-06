@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Lista de Compras</h1>
+      <p>Acompanhe necessidades de compra e atualize o status das solicitações.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Table -->
+    <div class="col-lg-7">
+      <div class="card-modern h-100">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-info-light); color: var(--color-info);">
+            <i class="fas fa-list"></i>
+          </div>
+          <div style="flex:1;">
+            <h2>Solicitações</h2>
+            <p>{{ requests|length }} solicitação(ões).</p>
+          </div>
+          <a href="{{ url_for('export_purchases') }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Exportar para CSV">
+            <i class="fas fa-download"></i>Exportar
+          </a>
+        </div>
+        <div class="card-body-custom">
+          <div class="table-responsive">
+            <table class="table-modern">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qtd.</th>
+                  <th>Urgência</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for request in requests %}
+                  <tr data-searchable-row>
+                    <td style="font-weight: 600;">{{ request.item }}</td>
+                    <td>{{ request.quantity_needed }}</td>
+                    <td>
+                      {% if request.urgency == 'Alta' %}
+                        <span class="badge-modern badge-danger">Alta</span>
+                      {% elif request.urgency == 'Media' %}
+                        <span class="badge-modern badge-warning">Média</span>
+                      {% else %}
+                        <span class="badge-modern badge-neutral">Baixa</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if request.status == 'Comprado' %}
+                        <span class="badge-modern badge-success">Comprado</span>
+                      {% elif request.status == 'Aprovado' %}
+                        <span class="badge-modern badge-primary">Aprovado</span>
+                      {% elif request.status == 'Cotando' %}
+                        <span class="badge-modern badge-info">Cotando</span>
+                      {% else %}
+                        <span class="badge-modern badge-neutral">Pendente</span>
+                      {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                      <form method="post" action="{{ url_for('update_purchase_request', request_id=request.id) }}" class="d-flex gap-2" style="justify-content: flex-end; align-items: center;">
+                        <select name="status" class="form-select form-select-sm" style="width: auto; height: 32px; border-radius: 6px; border: 1px solid var(--color-border); font-size: 0.8rem;">
+                          <option value="Pendente" {% if request.status == 'Pendente' %}selected{% endif %}>Pendente</option>
+                          <option value="Cotando" {% if request.status == 'Cotando' %}selected{% endif %}>Cotando</option>
+                          <option value="Aprovado" {% if request.status == 'Aprovado' %}selected{% endif %}>Aprovado</option>
+                          <option value="Comprado" {% if request.status == 'Comprado' %}selected{% endif %}>Comprado</option>
+                        </select>
+                        <button class="btn-modern btn-modern-primary btn-modern-sm"><i class="fas fa-sync-alt"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="5">
+                      <div class="empty-state">
+                        <i class="fas fa-cart-shopping"></i>
+                        <p>Nenhuma solicitação de compra.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New request form -->
+    <div class="col-lg-5">
+      <div class="card-modern h-100" style="border-left: 3px solid var(--color-primary);">
+        <div class="card-header-custom">
+          <div class="icon-box" style="background: var(--color-primary-light); color: var(--color-primary);">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h2>Nova solicitação</h2>
+        </div>
+        <div class="card-body-custom">
+          <form method="post" class="form-modern">
+            <div class="mb-3">
+              <label class="form-label">Item</label>
+              <input type="text" name="item" required class="form-control" placeholder="Ex: Cabo HDMI 3m" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Quantidade necessária</label>
+              <input type="number" name="quantity_needed" min="1" value="1" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Urgência</label>
+              <select name="urgency" class="form-select">
+                <option value="Baixa">Baixa</option>
+                <option value="Media" selected>Média</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="Pendente" selected>Pendente</option>
+                <option value="Cotando">Cotando</option>
+                <option value="Aprovado">Aprovado</option>
+                <option value="Comprado">Comprado</option>
+              </select>
+            </div>
+            <button class="btn-modern btn-modern-primary w-100 py-3">
+              <i class="fas fa-paper-plane"></i>Cadastrar solicitação
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

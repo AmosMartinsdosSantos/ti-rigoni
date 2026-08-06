@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Patrimônios</h1>
+      <p>Controle de equipamentos e ativos por setor da empresa.</p>
+    </div>
+    <a href="{{ url_for('patrimonio_dashboard') }}" class="btn-modern btn-modern-primary">
+      <i class="fas fa-chart-bar"></i>Estatísticas
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card-modern mb-4" style="border-left: 3px solid var(--color-primary);">
+    <div class="card-header-custom">
+      <div class="icon-box" style="background: var(--color-primary-light); color: var(--color-primary);">
+        <i class="fas fa-plus-circle"></i>
+      </div>
+      <div>
+        <h2>{{ 'Editar Patrimônio' if editing_asset else 'Cadastro de Novo Patrimônio' }}</h2>
+        <p>Preencha os dados do equipamento para {{ 'salvar as alterações' if editing_asset else 'cadastrar um novo patrimônio' }}.</p>
+      </div>
+    </div>
+    <div class="card-body-custom">
+      <form method="post" action="{{ url_for('update_asset', asset_id=editing_asset.id) if editing_asset else url_for('create_asset') }}" class="form-modern needs-validation">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label">Nome do equipamento</label>
+            <input type="text" name="name" id="name" value="{{ editing_asset.name if editing_asset else '' }}" required class="form-control" placeholder="Ex: Monitor Dell" />
+          </div>
+          <div class="col-md-6">
+            <label for="category" class="form-label">Categoria</label>
+            <input type="text" name="category" id="category" value="{{ editing_asset.category if editing_asset else '' }}" required class="form-control" placeholder="Ex: Periféricos" />
+          </div>
+          <div class="col-md-6">
+            <label for="brand" class="form-label">Marca</label>
+            <input type="text" name="brand" id="brand" value="{{ editing_asset.brand if editing_asset else '' }}" class="form-control" placeholder="Ex: Dell" />
+          </div>
+          <div class="col-md-6">
+            <label for="model" class="form-label">Modelo</label>
+            <input type="text" name="model" id="model" value="{{ editing_asset.model if editing_asset else '' }}" class="form-control" placeholder="Ex: U2720Q" />
+          </div>
+          <div class="col-md-6">
+            <label for="patrimony_number" class="form-label">Nº de patrimônio</label>
+            <input type="text" name="patrimony_number" id="patrimony_number" value="{{ editing_asset.patrimony_number if editing_asset else '' }}" class="form-control" placeholder="Ex: 001234" />
+          </div>
+          <div class="col-md-6">
+            <label for="serial_number" class="form-label">Nº de série</label>
+            <input type="text" name="serial_number" id="serial_number" value="{{ editing_asset.serial_number if editing_asset else '' }}" class="form-control" placeholder="Ex: ABC123XYZ" />
+          </div>
+          <div class="col-md-6">
+            <label for="quantity" class="form-label">Quantidade</label>
+            <input type="number" name="quantity" id="quantity" min="1" value="{{ editing_asset.quantity if editing_asset else 1 }}" class="form-control" />
+          </div>
+          <div class="col-md-6">
+            <label for="condition_status" class="form-label">Estado de conservação</label>
+            <input type="text" name="condition_status" id="condition_status" value="{{ editing_asset.condition_status if editing_asset else '' }}" class="form-control" placeholder="Ex: Em uso" />
+          </div>
+          <div class="col-md-6">
+            <label for="sector_id" class="form-label">Setor</label>
+            <select name="sector_id" id="sector_id" class="form-select">
+              {% for sector in sectors %}
+                <option value="{{ sector.id }}" {% if editing_asset and editing_asset.sector_id == sector.id %}selected{% elif not editing_asset and selected_sector_id == sector.id %}selected{% endif %}>{{ sector.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="responsible" class="form-label">Responsável</label>
+            <input type="text" name="responsible" id="responsible" value="{{ editing_asset.responsible if editing_asset else '' }}" class="form-control" placeholder="Ex: João Silva" />
+          </div>
+          <div class="col-md-6">
+            <label for="location" class="form-label">Localização</label>
+            <input type="text" name="location" id="location" value="{{ editing_asset.location if editing_asset else '' }}" class="form-control" placeholder="Ex: Sala 101" />
+          </div>
+          <div class="col-md-6">
+            <label for="acquisition_date" class="form-label">Data de aquisição</label>
+            <input type="date" name="acquisition_date" id="acquisition_date" value="{{ editing_asset.acquisition_date.strftime('%Y-%m-%d') if editing_asset and editing_asset.acquisition_date else '' }}" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label for="observations" class="form-label">Observações</label>
+            <textarea name="observations" id="observations" rows="3" class="form-control" placeholder="Informações adicionais sobre o equipamento...">{{ editing_asset.observations if editing_asset else '' }}</textarea>
+            <div class="form-text">Espaço para anotar detalhes relevantes sobre o equipamento.</div>
+          </div>
+          <div class="col-12 mt-2">
+            <button class="btn-modern btn-modern-primary btn-modern-lg w-100">
+              <i class="fas fa-save"></i>{{ 'Salvar alterações' if editing_asset else 'Cadastrar patrimônio' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card-modern">
+    <div class="card-header-custom">
+      <div class="icon-box" style="background: var(--color-info-light); color: var(--color-info);">
+        <i class="fas fa-building-columns"></i>
+      </div>
+      <div style="flex:1;">
+        <h2>Gerenciar patrimônios</h2>
+        <p>{{ total }} patrimônio(s) cadastrado(s).</p>
+      </div>
+      <a href="{{ url_for('export_patrimonio') }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Exportar para CSV">
+        <i class="fas fa-download"></i>Exportar
+      </a>
+    </div>
+    <div class="card-body-custom">
+      <!-- Filters -->
+      <form method="get" class="filters-row mb-3">
+        <div class="filter-input" style="flex: 2;">
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Pesquisar..." />
+        </div>
+        <div class="filter-input">
+          <select name="sector_id">
+            <option value="">Todos setores</option>
+            {% for sector in sectors %}
+              <option value="{{ sector.id }}" {% if selected_sector_id == sector.id %}selected{% endif %}>{{ sector.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn-modern btn-modern-primary btn-modern-sm">
+          <i class="fas fa-filter"></i>Filtrar
+        </button>
+      </form>
+
+      {% if total_pages > 1 %}
+      <div class="filters-row mb-3" style="justify-content: space-between;">
+        <span style="font-size: 0.85rem; color: var(--color-text-secondary);">Página {{ page }} de {{ total_pages }}</span>
+        <div class="action-group">
+          {% if page > 1 %}
+            <a href="{{ url_for('patrimonio', page=page-1, q=search_query, sector_id=selected_sector_id) }}" class="btn-modern btn-modern-secondary btn-modern-sm">
+              <i class="fas fa-chevron-left"></i> Anterior
+            </a>
+          {% endif %}
+          {% if page < total_pages %}
+            <a href="{{ url_for('patrimonio', page=page+1, q=search_query, sector_id=selected_sector_id) }}" class="btn-modern btn-modern-secondary btn-modern-sm">
+              Próximo <i class="fas fa-chevron-right"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="table-responsive">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Patrimônio</th>
+              <th>Categoria</th>
+              <th>Marca</th>
+              <th>Modelo</th>
+              <th>Qtd.</th>
+              <th>Setor</th>
+              <th>Responsável</th>
+              <th style="text-align: right;">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for asset in assets %}
+              <tr>
+                <td>
+                  <div style="font-weight: 600;">{{ asset.name }}</div>
+                  <div style="font-size: 0.78rem; color: var(--color-text-muted);">Nº {{ asset.patrimony_number or '—' }}</div>
+                </td>
+                <td><span class="badge-modern badge-neutral">{{ asset.category }}</span></td>
+                <td>{{ asset.brand or '—' }}</td>
+                <td>{{ asset.model or '—' }}</td>
+                <td><span class="badge-modern badge-neutral">{{ asset.quantity }}</span></td>
+                <td>{{ asset.sector.name if asset.sector else '—' }}</td>
+                <td>{{ asset.responsible or '—' }}</td>
+                <td style="text-align: right;">
+                  <div class="action-group" style="justify-content: flex-end;">
+                    <a href="{{ url_for('asset_movements', asset_id=asset.id) }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Movimentações">
+                      <i class="fas fa-exchange-alt"></i>
+                    </a>
+                    <a href="{{ url_for('maintenance', asset_id=asset.id) }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Manutenções">
+                      <i class="fas fa-screwdriver-wrench"></i>
+                    </a>
+                    <a href="{{ url_for('edit_asset', asset_id=asset.id) }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Editar">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    <form method="post" action="{{ url_for('delete_asset', asset_id=asset.id) }}" data-confirm="Deseja excluir este patrimônio? Esta ação não pode ser desfeita." data-confirm-text="Excluir" class="d-inline">
+                      <button class="btn-modern btn-modern-danger btn-modern-sm" title="Excluir">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state">
+                    <i class="fas fa-building-columns"></i>
+                    <p>Nenhum patrimônio encontrado.</p>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

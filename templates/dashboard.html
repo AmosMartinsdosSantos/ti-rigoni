@@ -1,0 +1,520 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Dashboard Central</h1>
+      <p>Acompanhe todos os indicadores de TI em um só lugar.</p>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 1: CHAMADOS ===== -->
+  <h5 class="mb-3" style="color: var(--color-text-secondary); font-weight: 600;">
+    <i class="fas fa-ticket-alt me-2" style="color: var(--color-primary);"></i>Chamados
+  </h5>
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
+          <i class="fas fa-ticket-alt"></i>
+        </div>
+        <div class="stat-label">Total de chamados</div>
+        <div class="stat-value" style="color: var(--color-primary);">{{ total_tickets }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-danger-light); color: var(--color-danger);">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-label">Chamados abertos</div>
+        <div class="stat-value" style="color: var(--color-danger);">{{ open_tickets }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-warning-light); color: var(--color-warning);">
+          <i class="fas fa-spinner"></i>
+        </div>
+        <div class="stat-label">Em andamento</div>
+        <div class="stat-value" style="color: var(--color-warning);">{{ in_progress_tickets }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-success-light); color: var(--color-success);">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-label">Finalizados</div>
+        <div class="stat-value" style="color: var(--color-success);">{{ finished_tickets }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-info-light); color: var(--color-info);">
+          <i class="fas fa-arrow-up"></i>
+        </div>
+        <div class="stat-label">Alta / Urgente</div>
+        <div class="stat-value" style="color: var(--color-info);">{{ high_priority_count }}</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-label">Tempo médio de fechamento</div>
+        <div class="stat-value" style="color: var(--color-primary);">
+          {{ average_closing_days }}
+          <span style="font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary);">dias</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 2: ESTOQUE ===== -->
+  <h5 class="mb-3" style="color: var(--color-text-secondary); font-weight: 600;">
+    <i class="fas fa-boxes-stacked me-2" style="color: var(--color-success);"></i>Estoque
+  </h5>
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
+          <i class="fas fa-boxes"></i>
+        </div>
+        <div class="stat-label">Total de itens</div>
+        <div class="stat-value" style="color: var(--color-primary);">{{ total_stock_items }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-warning-light); color: var(--color-warning);">
+          <i class="fas fa-exclamation"></i>
+        </div>
+        <div class="stat-label">Estoque baixo (≤ 5)</div>
+        <div class="stat-value" style="color: var(--color-warning);">{{ low_stock_count }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-danger-light); color: var(--color-danger);">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-label">Sem estoque</div>
+        <div class="stat-value" style="color: var(--color-danger);">{{ out_of_stock_count }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-info-light); color: var(--color-info);">
+          <i class="fas fa-chart-pie"></i>
+        </div>
+        <div class="stat-label">Categorias</div>
+        <div class="stat-value" style="color: var(--color-info); font-size: 1.2rem;">{{ stock_category_counts.keys()|list|length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta de itens com estoque baixo -->
+  {% if low_stock_items or out_of_stock_count > 0 %}
+  <div class="card-modern mb-4" style="border-left: 3px solid var(--color-warning);">
+    <div class="card-body-custom" style="padding-top: 16px;">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="fas fa-exclamation-triangle" style="color: var(--color-warning);"></i>
+        <strong style="font-size: 0.9rem;">Itens que precisam de reposição</strong>
+      </div>
+      <div class="table-responsive">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Categoria</th>
+              <th>Disponível</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in low_stock_items %}
+            <tr>
+              <td style="font-weight: 600;">{{ item.name }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.quantity_available }}</td>
+              <td>
+                {% if item.quantity_available == 0 %}
+                  <span class="badge-modern badge-danger"><i class="fas fa-times"></i> Sem estoque</span>
+                {% else %}
+                  <span class="badge-modern badge-warning"><i class="fas fa-exclamation"></i> Estoque baixo</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="text-align:center; color: var(--color-text-muted);">
+                <i class="fas fa-check-circle me-1" style="color: var(--color-success);"></i>
+                Nenhum item com estoque baixo no momento.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== SEÇÃO 3: SLA ===== -->
+  <h5 class="mb-3" style="color: var(--color-text-secondary); font-weight: 600;">
+    <i class="fas fa-gauge-high me-2" style="color: var(--color-warning);"></i>SLA — Nível de Serviço
+  </h5>
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-danger-light); color: var(--color-danger);">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-label">Chamados em atraso</div>
+        <div class="stat-value" style="color: var(--color-danger);">{{ overdue_count }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: {% if sla_breach_rate > 30 %}var(--color-danger-light){% else %}var(--color-success-light){% endif %}; color: {% if sla_breach_rate > 30 %}var(--color-danger){% else %}var(--color-success){% endif %};">
+          <i class="fas fa-percent"></i>
+        </div>
+        <div class="stat-label">Violação de SLA</div>
+        <div class="stat-value" style="color: {% if sla_breach_rate > 30 %}var(--color-danger){% else %}var(--color-success){% endif %};">
+          {{ sla_breach_rate }}<span style="font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary);">%</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-primary-light); color: var(--color-primary);">
+          <i class="fas fa-check-double"></i>
+        </div>
+        <div class="stat-label">Meta Urgente (1 dia)</div>
+        <div class="stat-value" style="color: var(--color-primary); font-size: 1.2rem;">
+          {% if sla_by_priority['Urgente'] is not none %}
+            {{ sla_by_priority['Urgente'] }}<span style="font-size: 0.8rem; font-weight: 500; color: var(--color-text-secondary);">% ok</span>
+          {% else %}
+            <span style="font-size: 0.9rem; color: var(--color-text-muted);">N/A</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--color-info-light); color: var(--color-info);">
+          <i class="fas fa-check-double"></i>
+        </div>
+        <div class="stat-label">Meta Alta (2 dias)</div>
+        <div class="stat-value" style="color: var(--color-info); font-size: 1.2rem;">
+          {% if sla_by_priority['Alta'] is not none %}
+            {{ sla_by_priority['Alta'] }}<span style="font-size: 0.8rem; font-weight: 500; color: var(--color-text-secondary);">% ok</span>
+          {% else %}
+            <span style="font-size: 0.9rem; color: var(--color-text-muted);">N/A</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chamados em atraso -->
+  {% if overdue_tickets %}
+  <div class="card-modern mb-4" style="border-left: 3px solid var(--color-danger);">
+    <div class="card-body-custom" style="padding-top: 16px;">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="fas fa-exclamation-circle" style="color: var(--color-danger);"></i>
+        <strong style="font-size: 0.9rem;">Chamados em atraso ({{ overdue_count }})</strong>
+        <span style="font-size:0.75rem; color: var(--color-text-muted);">— além do prazo SLA</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Título</th>
+              <th>Prioridade</th>
+              <th>Meta</th>
+              <th>Aberto há</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in overdue_tickets %}
+            <tr>
+              <td><a href="{{ url_for('ticket_detail', ticket_id=t.id) }}" style="color: var(--color-primary); font-weight: 600;">#{{ t.id }}</a></td>
+              <td>{{ t.title }}</td>
+              <td>
+                {% if t.priority == 'Urgente' %}
+                  <span class="badge-modern badge-danger">Urgente</span>
+                {% elif t.priority == 'Alta' %}
+                  <span class="badge-modern badge-warning">Alta</span>
+                {% elif t.priority == 'Média' %}
+                  <span class="badge-modern badge-info">Média</span>
+                {% else %}
+                  <span class="badge-modern badge-neutral">Baixa</span>
+                {% endif %}
+              </td>
+              <td>{{ sla_targets.get(t.priority, 5) }} dia(s)</td>
+              <td style="color: var(--color-text-secondary);">
+                {% if t.created_at %}
+                  {{ ((now - t.created_at).days) }} dia(s)
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== SEÇÃO 4: GRÁFICOS ===== -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-pie me-2" style="color: var(--color-primary);"></i>Chamados por Status</h3>
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-bar me-2" style="color: var(--color-primary);"></i>Chamados por Categoria</h3>
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-flag me-2" style="color: var(--color-primary);"></i>Chamados por Prioridade</h3>
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-building me-2" style="color: var(--color-primary);"></i>Chamados por Setor</h3>
+        <canvas id="sectorChart"></canvas>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="chart-card">
+        <h3><i class="fas fa-calendar-alt me-2" style="color: var(--color-primary);"></i>Chamados por Mês</h3>
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 5: CHAMADOS POR SOLICITANTE + SLA POR PRIORIDADE ===== -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-users me-2" style="color: var(--color-primary);"></i>Chamados por Solicitante</h3>
+        <canvas id="solicitanteChart"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h3><i class="fas fa-gauge me-2" style="color: var(--color-primary);"></i>SLA por Prioridade (% dentro do prazo)</h3>
+        <canvas id="slaChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 6: TABELA DE TEMPO POR PRIORIDADE ===== -->
+  <div class="card-modern mb-4">
+    <div class="card-body-custom" style="padding-top: 16px;">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="fas fa-chart-simple" style="color: var(--color-primary);"></i>
+        <strong style="font-size: 0.9rem;">Tempo médio de fechamento por prioridade</strong>
+      </div>
+      <div class="row g-3">
+        {% for p in ['Urgente', 'Alta', 'Média', 'Baixa'] %}
+        <div class="col-6 col-md-3">
+          <div class="detail-field" style="text-align: center;">
+            <div class="detail-field-label">{{ p }}</div>
+            <div class="detail-field-value" style="font-size: 1.4rem;">
+              {{ avg_days_by_priority[p] }}
+              <span style="font-size: 0.75rem; font-weight: 400; color: var(--color-text-muted);">dias</span>
+            </div>
+            <div style="font-size: 0.7rem; margin-top: 4px;">
+              {% set target = sla_targets.get(p, 5) %}
+              {% if avg_days_by_priority[p] > 0 %}
+                {% if avg_days_by_priority[p] <= target %}
+                  <span style="color: var(--color-success);"><i class="fas fa-check-circle"></i> Dentro da meta</span>
+                {% else %}
+                  <span style="color: var(--color-danger);"><i class="fas fa-exclamation-circle"></i> Acima da meta</span>
+                {% endif %}
+              {% else %}
+                <span style="color: var(--color-text-muted);">Sem dados</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim() || '#64748b';
+    Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--color-border').trim() || '#e2e8f0';
+
+    const statusData = {
+      labels: {{ status_counts.keys() | list | tojson }},
+      datasets: [{
+        data: {{ status_counts.values() | list | tojson }},
+        backgroundColor: ['#0ea5e9', '#f59e0b', '#10b981', '#ef4444'],
+        borderWidth: 0
+      }]
+    };
+
+    const categoryData = {
+      labels: {{ category_counts.keys() | list | tojson }},
+      datasets: [{
+        label: 'Chamados',
+        data: {{ category_counts.values() | list | tojson }},
+        backgroundColor: ['#2563eb', '#7c3aed', '#14b8a6', '#f59e0b', '#ef4444', '#64748b'],
+        borderRadius: 4
+      }]
+    };
+
+    const priorityData = {
+      labels: {{ priority_counts.keys() | list | tojson }},
+      datasets: [{
+        label: 'Chamados',
+        data: {{ priority_counts.values() | list | tojson }},
+        backgroundColor: ['#10b981', '#3b82f6', '#ef4444', '#f59e0b'],
+        borderRadius: 4
+      }]
+    };
+
+    const sectorData = {
+      labels: {{ sector_counts.keys() | list | tojson }},
+      datasets: [{
+        label: 'Chamados',
+        data: {{ sector_counts.values() | list | tojson }},
+        backgroundColor: ['#6366f1', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b', '#64748b'],
+        borderRadius: 4
+      }]
+    };
+
+    const monthlyData = {
+      labels: {{ monthly_labels | tojson }},
+      datasets: [{
+        label: 'Chamados',
+        data: {{ monthly_counts | tojson }},
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        fill: true,
+        tension: 0.3,
+        pointBackgroundColor: '#2563eb',
+        pointRadius: 3
+      }]
+    };
+
+    // Gráfico de Chamados por Solicitante
+    const solicitanteData = {
+      labels: {{ solicitante_labels | tojson }},
+      datasets: [
+        {
+          label: 'Abertos',
+          data: {{ solicitante_abertos | tojson }},
+          backgroundColor: '#f59e0b',
+          borderRadius: 4
+        },
+        {
+          label: 'Finalizados',
+          data: {{ solicitante_finalizados | tojson }},
+          backgroundColor: '#10b981',
+          borderRadius: 4
+        }
+      ]
+    };
+
+    // Gráfico de SLA por Prioridade
+    const slaLabels = ['Urgente', 'Alta', 'Média', 'Baixa'];
+    const slaValues = [
+      {{ sla_by_priority.get('Urgente') if sla_by_priority.get('Urgente') is not none else 'null' }},
+      {{ sla_by_priority.get('Alta') if sla_by_priority.get('Alta') is not none else 'null' }},
+      {{ sla_by_priority.get('Média') if sla_by_priority.get('Média') is not none else 'null' }},
+      {{ sla_by_priority.get('Baixa') if sla_by_priority.get('Baixa') is not none else 'null' }}
+    ];
+    const slaColors = slaValues.map(function(v) {
+      if (v === null) return '#e2e8f0';
+      return v >= 80 ? '#10b981' : v >= 50 ? '#f59e0b' : '#ef4444';
+    });
+
+    const slaData = {
+      labels: slaLabels,
+      datasets: [{
+        label: '% dentro do prazo',
+        data: slaValues,
+        backgroundColor: slaColors,
+        borderRadius: 4
+      }]
+    };
+
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: statusData,
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'bar',
+      data: categoryData,
+      options: { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('priorityChart'), {
+      type: 'bar',
+      data: priorityData,
+      options: { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('sectorChart'), {
+      type: 'bar',
+      data: sectorData,
+      options: { responsive: true, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('monthlyChart'), {
+      type: 'line',
+      data: monthlyData,
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('solicitanteChart'), {
+      type: 'bar',
+      data: solicitanteData,
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } },
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    new Chart(document.getElementById('slaChart'), {
+      type: 'bar',
+      data: slaData,
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ctx.parsed.y !== null ? ctx.parsed.y + '% dentro do prazo' : 'Sem dados';
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+{% endblock %}

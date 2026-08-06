@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--color-primary), #7c3aed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.2);
+  }
+
+  .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-info h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .profile-info .profile-role {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin: 2px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .profile-info .profile-meta {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+  }
+
+  .profile-tab {
+    display: none;
+  }
+
+  .profile-tab.active {
+    display: block;
+  }
+
+  .profile-tabs-nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0;
+  }
+
+  .profile-tab-btn {
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .profile-tab-btn:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .profile-tab-btn.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+  }
+</style>
+
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Meu Perfil</h1>
+    <p>Gerencie suas informações pessoais e altere sua senha.</p>
+  </div>
+</div>
+
+<div class="card-modern">
+  <div class="card-body-custom">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">
+        {% if user.avatar %}
+          <img src="{{ url_for('static', filename='uploads/avatars/' + user.avatar) }}" alt="Avatar" />
+        {% elif user.full_name %}
+          {{ user.full_name.split() | map('first') | join('') | upper() | truncate(2, True, '') }}
+        {% else %}
+          <i class="fas fa-user"></i>
+        {% endif %}
+      </div>
+      <div class="profile-info">
+        <h1>{{ user.full_name or user.username }}</h1>
+        <p class="profile-role">
+          <i class="fas fa-user-circle"></i>@{{ user.username }}
+          <span class="badge-modern {% if user.role == 'admin' %}badge-primary{% elif user.role == 'tecnico' %}badge-warning{% else %}badge-neutral{% endif %}">
+            {{ user.role_display }}
+          </span>
+        </p>
+        <p class="profile-meta">
+          <i class="far fa-calendar-alt me-1"></i>Membro desde {{ user.created_at.strftime('%d/%m/%Y') if user.created_at else '—' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="profile-tabs-nav">
+      <button class="profile-tab-btn active" data-tab="dados" onclick="switchTab('dados')">
+        <i class="fas fa-user-edit me-1"></i>Dados Pessoais
+      </button>
+      <button class="profile-tab-btn" data-tab="senha" onclick="switchTab('senha')">
+        <i class="fas fa-lock me-1"></i>Alterar Senha
+      </button>
+    </div>
+
+    <!-- Tab: Dados Pessoais -->
+    <div class="profile-tab active" id="tab-dados">
+      <form method="post" action="{{ url_for('profile') }}" class="form-modern" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="update_profile" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nome de usuário</label>
+            <input type="text" class="form-control" value="{{ user.username }}" disabled style="opacity: 0.7;" />
+            <div class="form-text">O nome de usuário não pode ser alterado.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nome completo</label>
+            <input type="text" name="full_name" class="form-control" value="{{ user.full_name or '' }}" placeholder="Seu nome completo" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Avatar</label>
+            <input type="file" name="avatar" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control" />
+            <div class="form-text">Formatos: PNG, JPG, GIF, WebP.</div>
+          </div>
+          <div class="col-12 mt-3">
+            <button class="btn-modern btn-modern-primary">
+              <i class="fas fa-save"></i>Salvar Alterações
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tab: Alterar Senha -->
+    <div class="profile-tab" id="tab-senha">
+      <form method="post" action="{{ url_for('profile') }}" class="form-modern">
+        <input type="hidden" name="action" value="change_password" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Senha atual</label>
+            <input type="password" name="current_password" required class="form-control" placeholder="Digite sua senha atual" />
+          </div>
+          <div class="w-100"></div>
+          <div class="col-md-6">
+            <label class="form-label">Nova senha</label>
+            <input type="password" name="new_password" required class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" />
+            <div class="form-text">Deve ter no mínimo 6 caracteres.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirmar nova senha</label>
+            <input type="password" name="confirm_password" required class="form-control" placeholder="Repita a nova senha" />
+          </div>
+          <div class="col-12 mt-3">
+            <button class="btn-modern btn-modern-primary">
+              <i class="fas fa-key"></i>Alterar Senha
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.profile-tab').forEach(function(el) { el.classList.remove('active'); });
+    document.querySelectorAll('.profile-tab-btn').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelector('[data-tab="' + tabId + '"]').classList.add('active');
+  }
+</script>
+{% endblock %}

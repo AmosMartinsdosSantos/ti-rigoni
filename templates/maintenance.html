@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Manutenção de Equipamentos</h1>
+      <p>Registre e acompanhe manutenções preventivas e corretivas dos patrimônios.</p>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card-modern mb-4" style="border-left: 3px solid var(--color-primary);">
+    <div class="card-header-custom">
+      <div class="icon-box" style="background: var(--color-primary-light); color: var(--color-primary);">
+        <i class="fas fa-plus-circle"></i>
+      </div>
+      <div>
+        <h2>{{ 'Editar manutenção' if editing_record else 'Nova manutenção' }}</h2>
+        <p>Preencha os dados para {{ 'salvar as alterações' if editing_record else 'registrar uma manutenção' }}.</p>
+      </div>
+    </div>
+    <div class="card-body-custom">
+      <form method="post" action="{{ url_for('update_maintenance', maint_id=editing_record.id) if editing_record else url_for('create_maintenance') }}" class="form-modern needs-validation">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="asset_id" class="form-label">Patrimônio <span class="text-danger">*</span></label>
+            <select name="asset_id" id="asset_id" class="form-select" required>
+              <option value="">Selecione um patrimônio</option>
+              {% for asset in assets %}
+                {% set asset_label = asset.name %}
+                {% if asset.responsible %}{% set asset_label = asset_label + ' - ' + asset.responsible %}{% endif %}
+                {% if asset.sector %}{% set asset_label = asset_label + ' - ' + asset.sector.name %}{% endif %}
+                {% if asset.patrimony_number %}{% set asset_label = asset_label + ' (' + asset.patrimony_number + ')' %}{% endif %}
+                <option value="{{ asset.id }}" {% if editing_record and editing_record.asset_id == asset.id %}selected{% endif %}>{{ asset_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="maintenance_type" class="form-label">Tipo</label>
+            <select name="maintenance_type" id="maintenance_type" class="form-select">
+              <option value="Preventiva" {% if editing_record and editing_record.maintenance_type == 'Preventiva' %}selected{% endif %}>Preventiva</option>
+              <option value="Corretiva" {% if editing_record and editing_record.maintenance_type == 'Corretiva' %}selected{% endif %}>Corretiva</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="status" class="form-label">Status</label>
+            <select name="status" id="status" class="form-select">
+              <option value="Agendada" {% if editing_record and editing_record.status == 'Agendada' %}selected{% endif %}>Agendada</option>
+              <option value="Em andamento" {% if editing_record and editing_record.status == 'Em andamento' %}selected{% endif %}>Em andamento</option>
+              <option value="Concluída" {% if editing_record and editing_record.status == 'Concluída' %}selected{% endif %}>Concluída</option>
+              <option value="Cancelada" {% if editing_record and editing_record.status == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="technician" class="form-label">Técnico responsável</label>
+            <input type="text" name="technician" id="technician" value="{{ editing_record.technician if editing_record else '' }}" class="form-control" placeholder="Ex: João Silva" />
+          </div>
+          <div class="col-md-3">
+            <label for="maintenance_date" class="form-label">Data da manutenção</label>
+            <input type="date" name="maintenance_date" id="maintenance_date" value="{{ editing_record.maintenance_date.strftime('%Y-%m-%d') if editing_record and editing_record.maintenance_date else '' }}" class="form-control" />
+          </div>
+          <div class="col-md-3">
+            <label for="next_maintenance_date" class="form-label">Próxima manutenção</label>
+            <input type="date" name="next_maintenance_date" id="next_maintenance_date" value="{{ editing_record.next_maintenance_date.strftime('%Y-%m-%d') if editing_record and editing_record.next_maintenance_date else '' }}" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label for="description" class="form-label">Descrição do serviço <span class="text-danger">*</span></label>
+            <textarea name="description" id="description" rows="4" required class="form-control" placeholder="Descreva o serviço realizado...">{{ editing_record.description if editing_record else '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label for="parts_used" class="form-label">Peças utilizadas</label>
+            <textarea name="parts_used" id="parts_used" rows="3" class="form-control" placeholder="Ex: Fonte 500W, SSD 240GB...">{{ editing_record.parts_used if editing_record else '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label for="notes" class="form-label">Observações</label>
+            <textarea name="notes" id="notes" rows="3" class="form-control" placeholder="Observações adicionais...">{{ editing_record.notes if editing_record else '' }}</textarea>
+          </div>
+          <div class="col-md-3">
+            <label for="cost" class="form-label">Custo (R$)</label>
+            <input type="number" name="cost" id="cost" value="{{ editing_record.cost if editing_record else '' }}" step="0.01" min="0" class="form-control" placeholder="0,00" />
+          </div>
+          <div class="col-12 mt-2">
+            <button class="btn-modern btn-modern-primary btn-modern-lg w-100">
+              <i class="fas fa-save"></i>{{ 'Salvar alterações' if editing_record else 'Registrar manutenção' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card-modern">
+    <div class="card-header-custom">
+      <div class="icon-box" style="background: var(--color-info-light); color: var(--color-info);">
+        <i class="fas fa-tools"></i>
+      </div>
+      <div style="flex:1;">
+        <h2>Histórico de manutenções</h2>
+        <p>{{ records|length }} registro(s).</p>
+      </div>
+    </div>
+    <div class="card-body-custom">
+      <!-- Filters -->
+      <form method="get" action="{{ url_for('maintenance') }}" class="filters-row mb-3">
+        <div class="filter-input" style="flex: 2;">
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Buscar por equipamento, descrição, técnico..." />
+        </div>
+        <div class="filter-input">
+          <select name="type">
+            <option value="">Todos tipos</option>
+            <option value="Preventiva" {% if selected_type == 'Preventiva' %}selected{% endif %}>Preventiva</option>
+            <option value="Corretiva" {% if selected_type == 'Corretiva' %}selected{% endif %}>Corretiva</option>
+          </select>
+        </div>
+        <div class="filter-input">
+          <select name="status">
+            <option value="">Todos status</option>
+            <option value="Agendada" {% if selected_status == 'Agendada' %}selected{% endif %}>Agendada</option>
+            <option value="Em andamento" {% if selected_status == 'Em andamento' %}selected{% endif %}>Em andamento</option>
+            <option value="Concluída" {% if selected_status == 'Concluída' %}selected{% endif %}>Concluída</option>
+            <option value="Cancelada" {% if selected_status == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+          </select>
+        </div>
+        <div class="filter-input">
+          <select name="asset_id">
+            <option value="">Todos equipamentos</option>
+            {% for asset in assets %}
+              <option value="{{ asset.id }}" {% if selected_asset_id|string == asset.id|string %}selected{% endif %}>{{ asset.name }} ({{ asset.patrimony_number or 'sem nº' }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn-modern btn-modern-primary btn-modern-sm">
+          <i class="fas fa-filter"></i>Filtrar
+        </button>
+      </form>
+
+      <!-- Table -->
+      <div class="table-responsive">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Equipamento</th>
+              <th>Tipo</th>
+              <th>Status</th>
+              <th>Técnico</th>
+              <th>Data</th>
+              <th>Custo</th>
+              <th style="text-align: right;">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in records %}
+              <tr data-searchable-row>
+                <td>
+                  <div style="font-weight: 600;">{{ record.asset.name if record.asset else '—' }}</div>
+                  <div style="font-size: 0.78rem; color: var(--color-text-muted);">
+                    Nº {{ record.asset.patrimony_number or '—' }}
+                  </div>
+                </td>
+                <td>
+                  {% if record.maintenance_type == 'Preventiva' %}
+                    <span class="badge-modern badge-primary"><i class="fas fa-shield"></i> Preventiva</span>
+                  {% else %}
+                    <span class="badge-modern badge-warning"><i class="fas fa-exclamation-triangle"></i> Corretiva</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if record.status == 'Concluída' %}
+                    <span class="badge-modern badge-success">{{ record.status }}</span>
+                  {% elif record.status == 'Em andamento' %}
+                    <span class="badge-modern badge-warning">{{ record.status }}</span>
+                  {% elif record.status == 'Agendada' %}
+                    <span class="badge-modern badge-info">{{ record.status }}</span>
+                  {% elif record.status == 'Cancelada' %}
+                    <span class="badge-modern badge-danger">{{ record.status }}</span>
+                  {% else %}
+                    <span class="badge-modern badge-neutral">{{ record.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ record.technician or '—' }}</td>
+                <td style="font-size: 0.85rem; color: var(--color-text-secondary);">
+                  {{ record.maintenance_date.strftime('%d/%m/%Y') if record.maintenance_date else '—' }}
+                </td>
+                <td>
+                  {% if record.cost %}
+                    <span style="font-weight: 600; color: var(--color-text);">R$ {{ '%.2f'|format(record.cost) }}</span>
+                  {% else %}
+                    <span style="color: var(--color-text-muted);">—</span>
+                  {% endif %}
+                </td>
+                <td style="text-align: right;">
+                  <div class="action-group" style="justify-content: flex-end;">
+                    <a href="{{ url_for('edit_maintenance', maint_id=record.id) }}" class="btn-modern btn-modern-secondary btn-modern-sm" title="Editar">
+                      <i class="fas fa-edit"></i>
+                    </a>
+                    {% if current_user.can_delete %}
+                      <form method="post" action="{{ url_for('delete_maintenance', maint_id=record.id) }}" data-confirm="Excluir a manutenção #{{ record.id }}?" data-confirm-text="Excluir" class="d-inline">
+                        <button class="btn-modern btn-modern-danger btn-modern-sm" title="Excluir">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <i class="fas fa-tools"></i>
+                    <p>Nenhuma manutenção registrada.</p>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
